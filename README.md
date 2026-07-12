@@ -7,45 +7,44 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-v5.9.x-3178C6?logo=typescript&logoColor=white&style=flat-square)](https://www.typescriptlang.org)
 [![MongoDB](https://img.shields.io/badge/MongoDB-v8.19.x-47A248?logo=mongodb&logoColor=white&style=flat-square)](https://www.mongodb.com)
 
-A high-performance, real-time chat application built using the modern MERN stack. Designed with a sleek aesthetic, fast cookie-based authentication, interactive rooms, image uploading, and instant message streaming.
+A premium-grade, real-time messaging platform built with the modern MERN stack. It combines a polished user experience, secure cookie-based authentication, resilient WebSocket communication, and media-rich conversations in one cohesive product.
+
+> [!NOTE]
+> This project is designed for fast, scalable, and visually refined communication experiences across desktop and mobile devices.
 
 ---
 
-## ⚡ Core Features
+## ✨ What Makes It Stand Out
 
-- 🔐 **Secure Session Auth** — Cookie-based JWT authentication (`accessToken` stored in httpOnly cookie).
-- 🔌 **Instant Messaging** — Bi-directional real-time message streaming with low-latency via Socket.io.
-- 💬 **Flexible Rooms** — Support for both direct one-on-one chats and custom multi-user Group Chats.
-- 🟢 **Presence Tracking** — Dynamic online and offline indicators for users.
-- 🔁 **Message Replies** — Threaded message structure allowing users to reply directly to specific messages.
-- 📁 **Cloudinary Media Storage** — Upload images seamlessly from the client.
-- 🌗 **Light & Dark Mode** — Premium custom theme selector.
-- 📱 **Fully Responsive UI** — Built for mobile, tablet, and desktop viewports using Tailwind CSS v4 and shadcn/ui.
+- 🔐 Secure session handling with JWTs stored in an httpOnly cookie.
+- ⚡ Instant message delivery through Socket.io rooms and private user channels.
+- 💬 Support for both direct messages and group conversations.
+- 🟢 Real-time presence indicators for online users.
+- 🖼️ Image-sharing flow powered by Cloudinary.
+- 🌗 Light/dark mode and responsive UI built with Tailwind CSS and shadcn-style components.
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## 🛠️ Technology Stack
 
 ### Backend
-- **Node.js** & **Express 5** — For the REST server.
-- **Socket.io** — Real-time event communication.
-- **MongoDB** & **Mongoose** — Schemas and database models.
-- **Passport.js (passport-jwt)** — Handles authentication guards via secure cookies.
-- **Zod** — Strict payload validation at the route boundary.
-- **Cloudinary** — For CDN-optimized image attachments.
+- Node.js + Express 5
+- Socket.io for real-time events
+- MongoDB + Mongoose
+- Passport JWT with cookie extraction
+- Zod for strict request validation
+- Cloudinary for media storage
 
-### Client
-- **React 19** — Frontend component framework.
-- **Vite** — High-speed build tool and hot module replacement.
-- **Zustand** — Ultra-lightweight global state management (persisted theme and auth state).
-- **Axios** — HTTP requests client.
-- **Tailwind CSS v4** & **shadcn/ui** — Beautiful visual layout.
+### Frontend
+- React 19 + TypeScript
+- Vite for rapid development
+- Zustand for lightweight state
+- Axios for API requests
+- Tailwind CSS v4 for a modern UI system
 
 ---
 
-## 🏗️ Architecture & Data Flow
-
-Whop utilizes a fully responsive, event-driven reactive architecture. The diagram below illustrates how client interactions, REST APIs, real-time Socket.io streams, and third-party media storage coordinate:
+## 🧭 Architecture Overview
 
 ```mermaid
 graph TD
@@ -54,81 +53,61 @@ graph TD
     classDef external fill:#1c1917,stroke:#a855f7,stroke-width:2px,color:#fff;
     classDef database fill:#020617,stroke:#22c55e,stroke-width:2px,color:#fff;
 
-    subgraph ClientSpace ["Client Space (React SPA)"]
-        R[React 19 Frontend]:::client
-        Z[Zustand Client State]:::client
-        SI[Socket.io-client]:::client
+    subgraph ClientSpace ["Client"]
+        R[React SPA]:::client
+        Z[Zustand Store]:::client
+        SI[Socket.io Client]:::client
     end
 
-    subgraph BackendRest ["REST API Layer"]
-        G[Passport JWT Guard]:::backend
+    subgraph BackendRest ["API Layer"]
+        G[JWT Guard]:::backend
         C[Controllers & Services]:::backend
-        V[Zod Validator]:::backend
+        V[Zod Validation]:::backend
     end
 
-    subgraph BackendWS ["Socket.io Server"]
-        SE[Socket Connection / Rooms]:::backend
-        OM[onlineUsers Map]:::backend
+    subgraph BackendWS ["Realtime Layer"]
+        SE[Socket Rooms]:::backend
+        OM[Online Users Map]:::backend
     end
 
-    subgraph Storage ["Storage Layer"]
-        DB[(MongoDB Database)]:::database
-        CL[Cloudinary CDN]:::external
+    subgraph Storage ["Data & Media"]
+        DB[(MongoDB)]:::database
+        CL[Cloudinary]:::external
     end
 
-    %% Flow lines
-    R -->|1. REST Request| G
-    G -->|2. Validate JWT Cookie| V
-    V -->|3. Business Logic| C
-    C -->|4. Read/Write| DB
+    R -->|REST| G
+    G -->|Validation| V
+    V -->|Business Logic| C
+    C -->|Read/Write| DB
     R -->|Upload Media| CL
-    CL -->|Secure Image URL| R
-    R <-->|Bi-directional Sync| SI
-    SI <-->|Socket Events| SE
-    SE -->|Sync Active IDs| OM
-    SE -->|Update lastMessage| DB
-    R -->|Local Sync| Z
+    R <--> SI
+    SI <--> SE
+    SE --> OM
+    SE --> DB
+    R --> Z
 ```
 
 ---
 
-## 📂 Project Directory Structure
+## 📁 Project Structure
 
-```
+```text
 MERN-RealTime-Messagers-Platform/
-├── backend/                  # REST API & Socket.io server
-│   ├── src/
-│   │   ├── config/          # Configurations (database, env, passport)
-│   │   ├── controllers/     # API request handlers
-│   │   ├── lib/             # Utilities (Socket emitter functions, Cloudinary)
-│   │   ├── middlewares/     # Error handlers & Auth guards
-│   │   ├── models/          # Mongoose Schemas (User, Chat, Message)
-│   │   ├── routes/          # API route definitions
-│   │   ├── services/        # Business logic & Database queries
-│   │   └── validators/      # Zod validation schemas
-│   └── tsconfig.json
-├── client/                   # Vite React SPA client
-│   ├── src/
-│   │   ├── components/      # Reusable UI controls & Chat panel layout
-│   │   ├── hooks/           # Custom React hooks (socket management)
-│   │   ├── layouts/         # App view grids
-│   │   ├── pages/           # Page routes (auth, chat rooms)
-│   │   ├── routes/          # Navigation guards
-│   │   └── types/           # Type declarations
-│   └── vite.config.ts
-└── prds/                     # Product Requirements Documents
+├── backend/                # API + Socket.io server
+├── client/                 # React frontend app
+├── prds/                   # Product requirement documents
+└── README.md
 ```
 
 ---
 
-## ⚙️ Quickstart & Local Setup
+## ⚙️ Quick Start
 
-### Prerequisite Environment Variables
+### 1. Environment configuration
 
-Create `.env` files in both directories according to the following guidelines.
+Create the necessary environment files.
 
-#### Backend Env Configuration
-Create file [backend/.env](file:///d:/add-project/MERN-RealTime-Messagers-Platform/backend/.env):
+#### Backend
 ```env
 PORT=8000
 NODE_ENV=development
@@ -137,84 +116,73 @@ JWT_SECRET=your_jwt_signing_secret
 JWT_EXPIRES_IN=15m
 FRONTEND_ORIGIN=http://localhost:5173
 
-# Cloudinary credentials for image uploads
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
-#### Client Env Configuration
-Create file [client/.env](file:///d:/add-project/MERN-RealTime-Messagers-Platform/client/.env):
+#### Client
 ```env
 VITE_API_URL=http://localhost:8000
 ```
 
-### Installation Steps
+### 2. Install and launch
 
-1. **Clone the repository**
-2. **Install Backend Dependencies & Start Server**
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
-3. **Install Client Dependencies & Start Web Server**
-   ```bash
-   cd ../client
-   npm install
-   npm run dev
-   ```
-4. Access the web app in your browser at `http://localhost:5173`.
+```bash
+cd backend
+npm install
+npm run dev
+```
 
----
+```bash
+cd ../client
+npm install
+npm run dev
+```
 
-## 🌐 API Reference
-
-### Authentication (`/api/auth`)
-
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/register` | Create a new user account | No |
-| `POST` | `/login` | Log in and set `accessToken` cookie | No |
-| `POST` | `/logout` | Log out and clear authentication cookie | Yes |
-| `GET` | `/status` | Verify session validity & get user profile | Yes |
-
-### User Management (`/api/user`)
-
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/all` | Retrieve all users list | Yes |
-
-### Chat Rooms & Messages (`/api/chat`)
-
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/create` | Start/retrieve a 1-on-1 or group chat | Yes |
-| `GET` | `/all` | Retrieve all chat rooms for the active user | Yes |
-| `GET` | `/:id` | Get details and message history of a room | Yes |
-| `POST` | `/message/send` | Send a message (text/image/reply) | Yes |
+Then open http://localhost:5173.
 
 ---
 
-## 🔌 Socket.io Event Definitions
+## 🌐 API Surface
 
-### Client-to-Server Events
-- `chat:join` — Join a room `chat:${chatId}`. Takes payload `(chatId, callback)`.
-- `chat:leave` — Leave a room `chat:${chatId}`.
+### Authentication
 
-### Server-to-Client Events
-- `online:users` — Broadcasts list of all currently connected User IDs.
-- `chat:new` — Notifies participants of a newly created chat room.
-- `chat:update` — Updates last message metadata for room previews (`{ chatId, lastMessage }`).
-- `message:new` — Delivers a new message payload in real-time to members in a chat room.
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| POST | /api/auth/register | Create a new account |
+| POST | /api/auth/login | Sign in and set the auth cookie |
+| POST | /api/auth/logout | Clear the active session |
+| GET | /api/auth/status | Verify session validity |
+
+### Users and Chats
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| GET | /api/user/all | List available users |
+| POST | /api/chat/create | Start or retrieve a room |
+| GET | /api/chat/all | List the current user’s chats |
+| GET | /api/chat/:id | Fetch a room and its history |
+| POST | /api/chat/message/send | Send a text, image, or reply |
 
 ---
 
-## 📜 License
+## 🔌 Real-Time Events
 
-A valid commercial license is required for deployments making sales or generating revenue.
+- chat:join — join a room channel
+- chat:leave — leave a room channel
+- online:users — broadcast current online user IDs
+- chat:new — notify about a new room
+- chat:update — refresh preview metadata
+- message:new — stream a new message to participants
 
-👉 Get a license here: [GiorgiKavtaradze Gumroad](https://giorgikavtaradze.gumroad.com/l/puvbkz)  
-Read the full license agreement in [GIORGKAVTARADZE-LICENSE.md](file:///d:/add-project/MERN-RealTime-Messagers-Platform/GIORGKAVTARADZE-LICENSE.md).
+---
+
+## 📜 Licensing
+
+A commercial license is required for revenue-generating deployments.
+
+- Purchase link: [GiorgiKavtaradze Gumroad](https://giorgikavtaradze.gumroad.com/l/puvbkz)
+- Full terms: [GIORGKAVTARADZE-LICENSE.md](GIORGKAVTARADZE-LICENSE.md)
 
 *Last updated: July 2026*

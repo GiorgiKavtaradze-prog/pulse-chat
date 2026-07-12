@@ -1,32 +1,40 @@
-# Memory
+# Engineering Playbook
 
 ## Project Overview
-A MERN Real-Time Messenger Platform supporting direct messages and group chats. See [README.md](file:///d:/add-project/MERN-RealTime-Messagers-Platform/README.md) for setup and [backend/package.json](file:///d:/add-project/MERN-RealTime-Messagers-Platform/backend/package.json) for scripts.
+This repository contains a modern MERN-based real-time messenger platform with direct messaging, group chats, presence awareness, and media sharing. Use [README.md](README.md) as the entry point and [backend/package.json](backend/package.json) for runtime scripts.
 
-## Tech Stack
-- **Backend:** Node.js, Express 5, TypeScript, MongoDB + Mongoose, Passport JWT (cookie-based), Zod validation, Socket.io, Cloudinary images
-- **Frontend:** React, Zustand (with persist), Socket.io-client, Axios, Tailwind CSS v4
+## Core Architecture
+- Backend: Node.js, Express 5, TypeScript, MongoDB, Mongoose, Passport JWT, Zod, Socket.io, Cloudinary
+- Frontend: React, Zustand, Socket.io-client, Axios, Tailwind CSS v4
 
-## Code Style Guidelines
-- Use descriptive variable names.
-- Follow existing patterns in the codebase exactly — do not invent new patterns.
-- Extract complex conditions into meaningful boolean variables.
-- Keep services as plain async functions, no classes.
-- Controllers must always be wrapped in `asyncHandler` middleware.
-- Always use `HTTPSTATUS` constants, never raw status codes.
-- Throw `AppError` subclasses (`BadRequestException`, `NotFoundException`, etc.) in services, never return error objects.
-- Validate all request bodies/queries with Zod before calling services.
-- Prefer `.lean()` for read-only Mongoose queries.
-- No try/catch blocks in controllers — `asyncHandler` automatically handles errors.
+## Implementation Standards
+- Prefer descriptive, explicit variable names.
+- Follow the existing project patterns exactly rather than introducing new conventions.
+- Extract complex conditions into named boolean flags for readability.
+- Keep services as plain async functions; avoid class-based service patterns.
+- Wrap every controller in the asyncHandler middleware.
+- Use HTTPSTATUS constants instead of raw numeric status codes.
+- Throw AppError subclasses from services rather than returning error objects.
+- Validate request bodies and queries with Zod before invoking services.
+- Use .lean() for read-only Mongoose queries.
+- Do not add try/catch blocks in controllers; asyncHandler handles failure propagation.
 
-## Architecture Notes
-- **Auth:** JWT stored in httpOnly cookie `accessToken`, not Authorization header.
-- **WebSocket Rooms:** Client joins socket room `chat:${chatId}` for real-time messaging, and registers their user ID room `user:${userId}` for private notifications like new chat rooms or update previews.
-- **Presence Indicators:** Server maps active user IDs to socket IDs and broadcasts the list of all online user IDs on the `online:users` socket event.
-- **Media Uploads:** Images sent in chat are uploaded to Cloudinary, with the secure URL saved in the message's `image` field.
+## Architectural Notes
+- Authentication uses JWTs stored in an httpOnly cookie named accessToken.
+- Socket clients join chat rooms with the format chat:${chatId} and personal notification rooms with user:${userId}.
+- Presence is tracked by mapping active user IDs to socket IDs and broadcasting the current list via online:users.
+- Images are uploaded to Cloudinary and their secure URLs are stored on the message record.
 
-## Common Workflows
-- **Building a new resource:** Follow the MVC-ish pattern: validate schema with Zod, handle business logic in services, wrap routes in `asyncHandler` controllers, and mount in `routes/index.ts`.
-- **WebSocket Integration:** Use helper functions in [backend/src/lib/socket.ts](file:///d:/add-project/MERN-RealTime-Messagers-Platform/backend/src/lib/socket.ts) to broadcast messages and updates to clients.
+## Recommended Workflow
+1. Validate request shape with Zod.
+2. Keep business logic in services.
+3. Build controllers around asyncHandler.
+4. Mount new routes in the central router index.
+5. Reuse socket helpers for broadcast logic whenever possible.
+
+## Collaboration Notes
+- Keep changes small, focused, and consistent with the surrounding code.
+- Prefer composability and reuse over duplication.
+- When introducing a new feature, align the API, validation, service, and socket flow together.
 
 *Last updated: July 2026*

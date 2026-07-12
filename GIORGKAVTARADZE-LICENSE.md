@@ -1,78 +1,66 @@
-# 📜 GiorgiKavtaradze License Terms
+# 📜 License Terms
+
+## Overview
+This document defines the usage terms for the intellectual property included in this project. The licensing model is intentionally straightforward: personal learning is permitted, while commercial or redistribution use requires a valid license.
+
+> [!IMPORTANT]
+> If the project is used for income generation, SaaS delivery, resale, or broader redistribution, a commercial license is required.
 
 ---
 
-## 🗝️ License Requirement
+## ✅ When a License Is Required
+A license is required when the codebase is used in any of the following ways:
 
-If you intend to generate revenue using our intellectual property, you are required to obtain a valid license. A free license is included when you purchase the codebase.
+- Running the project as a business or commercial service
+- Generating revenue or profit from the solution
+- Reselling, redistributing, or sublicensing the code
+- Using the project for content creation or public educational products without explicit permission
+- Claiming ownership of the original codebase or its design assets
 
-### When a License is **REQUIRED**:
-- Operating as a business entity.
-- Deploying the project as a Software as a Service (SaaS).
-- Generating any form of income using the codebase.
-- Reselling or redistributing the code.
-- Utilizing the project for content creation.
-- Claiming ownership of the codebase.
+## ✅ When a License Is Not Required
+A license is not required for:
 
-### When a License is **NOT REQUIRED**:
-- Using the codebase for personal learning purposes.
-- Incorporating it into a personal portfolio project.
-- Enhancing your coding skills to secure employment opportunities.
-
-We aim to keep our licensing policy straightforward, simple, and transparent.
+- Personal learning and experimentation
+- Portfolio projects used for self-development
+- Skill-building efforts intended for employment or professional growth
 
 ---
 
 ## 🛡️ Intellectual Property Rights
-
-By purchasing a license, you are granted a **non-exclusive, non-transferable** right to use the code. However, you do not own any rights to the original intellectual property, including but not limited to the code, design, assets, and ideas. Redistribution or resale of the codebase, in part or whole, is strictly prohibited.
+Purchasing a license grants a non-exclusive, non-transferable right to use the code for the intended scope of the purchase. It does not transfer ownership of the original intellectual property, including code, architecture, design, assets, or concepts.
 
 > [!WARNING]
-> ### Restrictions
-> - You **may not** claim the code as your own.
-> - You **may not** resell, distribute, or share the codebase with third parties.
-> - You **may not** use the code to create tutorials, courses, or similar educational content based on GiorgiKavtaradze's projects without prior approval.
+> Redistribution, resale, or claiming authorship of the project is strictly prohibited.
 
 ---
 
-## 📐 Scope of License
+## 📐 Scope and Restrictions
+Each license applies only to the specific project purchased. A single purchase does not grant access to other projects, prior releases, or future versions unless explicitly stated.
 
-Each license is applicable **only** to the specific project you have purchased. Purchasing a single license **does not** grant you rights to other projects, past or future.
+The following activities are not permitted without written approval:
 
----
-
-## 🚫 Non-Compete Clause
-
-You are prohibited from creating educational content (such as tutorials, courses, or SaaS-related guides) based on our projects without explicit written permission.
-
----
-
-## ⚠️ Liability Disclaimer
-
-By using our codebase, you acknowledge that it was originally created as an educational project. The code is provided **as is**, and GiorgiKavtaradze assumes no responsibility for its suitability in production environments. It is your responsibility to ensure that the project meets your technical and business requirements.
-
-GiorgiKavtaradze is not liable for any damages, financial losses, or legal issues that arise from the use of this codebase.
+- Repackaging the code as your own product
+- Sharing or distributing the project with third parties
+- Building tutorials, courses, or similar educational content from the codebase
 
 ---
 
-## 🤝 Non-Exclusive License
-
-Your license is non-exclusive, meaning other users may also purchase and utilize the same codebase under similar terms.
+## ⚖️ Liability and Warranty
+The code is provided as-is for educational and development purposes. The author is not responsible for production readiness, legal compliance, business suitability, or downstream consequences arising from its use.
 
 ---
 
 ## 💳 Refund Policy
-
-Due to the nature of digital products, **all sales are final, and refunds are not provided**. Please ensure you have reviewed the project and its suitability before making a purchase.
+All sales are final and non-refundable due to the digital nature of the product. Please review the project carefully before purchase.
 
 ---
 
-## 🔌 Third-Party Tools & Integrations
-
-You acknowledge that the project may include dependencies, third-party integrations, external packages, or assets. GiorgiKavtaradze does not provide support for external dependencies, and it is your responsibility to comply with their respective licensing terms.
+## 🔌 Third-Party Dependencies
+The project may rely on third-party packages, services, and assets. Compliance with their respective licenses remains the responsibility of the user.
 
 ---
 
 ## ✅ Agreement Acceptance
+By using this project, you acknowledge that you have read and accepted the terms outlined in this document.
 
-By purchasing a license, you agree to all terms and conditions outlined in this agreement. These terms are legally binding and enforceable.
+*Last updated: July 2026*
