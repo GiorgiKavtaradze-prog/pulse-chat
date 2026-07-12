@@ -1,12 +1,15 @@
-Create a new controller for "$1" following the EXACT patterns
+# Controller Scaffolding Guide
 
-Rules:
-- Every function MUST be wrapped in asyncHandler
-- Use HTTPSTATUS constants for all status codes, never raw numbers
-- Validate req.body or req.query with the matching Zod schema before calling the service
-- No try/catch — asyncHandler handles errors
-- Return res.status(HTTPSTATUS.X).json({ message, ...data })
+Create a new controller for "$1" using the established project conventions.
 
-Generate: backend/src/controllers/$1.controller.ts
+## Rules
+- Wrap every handler in asyncHandler.
+- Use HTTPSTATUS constants instead of raw numeric status codes.
+- Validate req.body or req.query with the matching Zod schema before calling the service.
+- Avoid try/catch blocks; asyncHandler manages errors.
+- Return responses in the shape res.status(HTTPSTATUS.X).json({ message, ...data }).
+
+## Output
+Generate backend/src/controllers/$1.controller.ts with the same pattern already used in the repository.
 
 *Last updated: July 2026*

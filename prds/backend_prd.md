@@ -1,97 +1,63 @@
-# Whop Messenger Backend — Product Requirements Document (PRD)
+# Whop Messenger Backend — Product Requirements Document
+
+## 1. Product Overview
+This backend service powers the Whop real-time messenger experience. It combines a REST API layer for durable operations such as authentication, user lookup, and message persistence with a Socket.io layer for low-latency collaboration features including presence, room updates, and instant message delivery.
+
+> [!TIP]
+> The system is designed around a clear separation of concerns: routes validate input, services handle business logic, and socket events broadcast state changes in real time.
 
 ---
 
-## 🧭 Product Overview
-
-A backend service supporting the **Whop Real-Time Messenger Platform**. It implements a dual-protocol architecture: REST APIs for static data operations (authentication, user directory queries, message insertions) and WebSockets (via Socket.io) for real-time client state synchronization (presence tracking, room events, typing/message delivery indicators).
-
----
-
-## 🎯 Core Product Goals
-
-1. **Secure Session Auth** — Authenticate clients using standard JWT tokens, which are stored in httpOnly, secure cookies called `accessToken` rather than client-accessible localStorage/Authorization headers.
-2. **Instant Message Streaming** — Enable sub-second message delivery within active rooms with minimal overhead.
-3. **Room Isolation** — Ensure that socket events and payload emissions are strictly scoped to the participants of specific chat rooms.
-4. **Rich Attachments** — Support media attachments by integrating Cloudinary for image hosting and optimization.
+## 2. Product Goals
+1. Deliver secure, cookie-based authentication for trusted sessions.
+2. Enable sub-second message propagation across chat rooms.
+3. Ensure socket events remain scoped to the correct participants.
+4. Support rich media attachments through Cloudinary.
+5. Maintain a clean and reliable data model for users, chats, and messages.
 
 ---
 
-## 🛠️ Technology Stack
-
-- **Runtime:** Node.js (TypeScript)
-- **Web Server Framework:** Express 5 (using `asyncHandler` wrappers for all routes)
-- **Database ORM:** Mongoose (MongoDB)
-- **Auth Guard Strategy:** Passport.js (`passport-jwt` extraction from request cookies)
-- **Payload Validation:** Zod schemas
-- **Real-Time Layer:** Socket.io
-- **Media Host:** Cloudinary CDN
+## 3. Technology Stack
+- Runtime: Node.js with TypeScript
+- Framework: Express 5
+- Database: MongoDB with Mongoose
+- Auth: Passport.js with JWT via cookies
+- Validation: Zod
+- Realtime: Socket.io
+- Media: Cloudinary CDN
 
 ---
 
-## 🗄️ Database Schemas (Mongoose)
+## 4. Core Data Models
 
-### 👤 User Model (`models/user.model.ts`)
-Stores user profiles and passwords securely. Passwords are automatically hashed via `bcrypt` pre-save middleware.
+### User
+| Field | Type | Notes |
+| :--- | :--- | :--- |
+| name | String | Required display name |
+| email | String | Unique, normalized login identifier |
+| password | String | Hashed password storage |
+| avatar | String | Optional Cloudinary URL |
 
-| Field | Type | Options | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | `String` | `required: true` | User's display name |
-| `email` | `String` | `required: true`, `unique: true`, `trim: true`, `lowercase: true` | Login email identifier |
-| `password` | `String` | `required: true` | Hashed password |
-| `avatar` | `String` | `default: null` | Cloudinary asset URL |
+### Chat
+| Field | Type | Notes |
+| :--- | :--- | :--- |
+| participants | ObjectId[] | Members of the room |
+| lastMessage | ObjectId | Most recent message reference |
+| isGroup | Boolean | Indicates whether the room is a group |
+| groupName | String | Optional group display name |
+| createdBy | ObjectId | Chat creator |
 
-### 💬 Chat Model (`models/chat.model.ts`)
-Defines chat spaces (both direct 1-on-1 chats and group channels).
-
-| Field | Type | Options | Description |
-| :--- | :--- | :--- | :--- |
-| `participants` | `[ObjectId]` | `ref: "User"`, `required: true` | Array of User IDs belonging to the room |
-| `lastMessage` | `ObjectId` | `ref: "Message"`, `default: null` | ID of the most recent message sent |
-| `isGroup` | `Boolean` | `default: false` | Indicator if the room is a Group Chat |
-| `groupName` | `String` | `optional` | Text name for group channels |
-| `createdBy` | `ObjectId` | `ref: "User"`, `required: true` | Creator of the chat channel |
-
-### ✉️ Message Model (`models/message.model.ts`)
-Stores message historical logs.
-
-| Field | Type | Options | Description |
-| :--- | :--- | :--- | :--- |
-| `chatId` | `ObjectId` | `ref: "Chat"`, `required: true` | Target Chat ID |
-| `sender` | `ObjectId` | `ref: "User"`, `required: true` | ID of the sender |
-| `content` | `String` | `optional` | Text string content |
-| `image` | `String` | `optional` | Uploaded image URL |
-| `replyTo` | `ObjectId` | `ref: "Message"`, `default: null` | Message ID this entry is replying to |
-
-### 🗄️ Database Relationships Diagram (ERD)
-
-The following entity relationship diagram shows how the core MongoDB database schemas relate to each other:
+### Message
+| Field | Type | Notes |
+| :--- | :--- | :--- |
+| chatId | ObjectId | Parent chat |
+| sender | ObjectId | Message author |
+| content | String | Optional text content |
+| image | String | Optional image URL |
+| replyTo | ObjectId | Optional reply reference |
 
 ```mermaid
 erDiagram
-    USER {
-        ObjectId id PK
-        String name
-        String email
-        String password
-        String avatar
-    }
-    CHAT {
-        ObjectId id PK
-        ObjectIdArray participants FK
-        ObjectId lastMessage FK
-        Boolean isGroup
-        String groupName
-        ObjectId createdBy FK
-    }
-    MESSAGE {
-        ObjectId id PK
-        ObjectId chatId FK
-        ObjectId sender FK
-        String content
-        String image
-        ObjectId replyTo FK
-    }
     USER ||--o{ CHAT : participates
     USER ||--o{ MESSAGE : sends
     CHAT ||--o{ MESSAGE : contains
@@ -100,65 +66,50 @@ erDiagram
 
 ---
 
-## 🔒 API Endpoints & Validation Rules
+## 5. API Requirements
+All incoming payloads must pass through the appropriate Zod schema before the service layer is invoked.
 
-All data payloads must match their respective Zod validation schemas prior to running service layers.
+### Authentication
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/logout
+- GET /api/auth/status
 
-### Authentication Endpoint Group (`/api/auth`)
-- **POST `/register`**
-  - Schema: `registerSchema` (requires `name`, `email`, `password`)
-  - Response: Created User profile JSON, sets `accessToken` cookie.
-- **POST `/login`**
-  - Schema: `loginSchema` (requires `email`, `password`)
-  - Response: Authenticated User profile JSON, sets `accessToken` cookie.
-- **POST `/logout`**
-  - Response: Clears the `accessToken` cookie.
-- **GET `/status`**
-  - Auth required.
-  - Response: Refreshed profile JSON.
+### Users
+- GET /api/user/all
 
-### User Group (`/api/user`)
-- **GET `/all`**
-  - Auth required.
-  - Response: List of all users in the system (for starting new conversations).
-
-### Chat/Message Group (`/api/chat`)
-- **POST `/create`**
-  - Schema: `createChatSchema` (requires `participantId` for 1-on-1 or `participants` array and `groupName` for groups)
-  - Response: The matching Chat document. Emits a `chat:new` event to all participant user rooms via WebSockets.
-- **GET `/all`**
-  - Response: List of all chats containing the active user.
-- **GET `/:id`**
-  - Schema: `chatIdSchema` (extracts chat `id`)
-  - Response: Chat details and message array history.
-- **POST `/message/send`**
-  - Schema: `sendMessageSchema` (requires `chatId`, optional `content`, optional base64/url `image`, and optional `replyToId`)
-  - Process: Uploads image to Cloudinary if supplied, builds the Message, updates `chat.lastMessage`, and broadcasts.
-  - Response: Sends back the message payload.
+### Chats and Messages
+- POST /api/chat/create
+- GET /api/chat/all
+- GET /api/chat/:id
+- POST /api/chat/message/send
 
 ---
 
-## 🔌 Socket.io Handlers & Events
+## 6. Socket.io Expectations
+### Connection lifecycle
+1. Read the JWT from the handshake cookies.
+2. Validate the token and attach the user ID to the socket.
+3. Register the socket in the online users map.
+4. Join the private user room for targeted events.
+5. Broadcast updated online user IDs to all connected clients.
 
-### Connection Lifecycle
-On client connection:
-1. Extract cookie from the request handshake headers (`socket.handshake.headers.cookie`).
-2. Verify token against the JWT secret. Connect if valid; disconnect if invalid.
-3. Store user ID as `socket.userId`.
-4. Register connection mapping into the server's `onlineUsers` map.
-5. Create a personal room: `socket.join("user:${userId}")` to send targeted socket alerts.
-6. Broadcast updated online users to all connections: `io.emit("online:users", Array.from(onlineUsers.keys()))`.
+### Room behavior
+- chat:join joins a room for the selected chat.
+- chat:leave removes the client from that room.
 
-### Room Joining
-- **Event:** `chat:join`
-  - Handler checks if `socket.userId` is a participant in the requested `chatId`.
-  - Joins room: `socket.join("chat:${chatId}")`.
-- **Event:** `chat:leave`
-  - Leaves room: `socket.leave("chat:${chatId}")`.
+### Outbound events
+- online:users
+- chat:new
+- chat:update
+- message:new
 
-### Disconnection
-On socket close:
-1. Delete mapping from `onlineUsers` map.
-2. Broadcast updated list to all active users on `online:users` event.
+---
+
+## 7. Quality Expectations
+- Keep controllers thin and consistent.
+- Use asyncHandler for every controller function.
+- Use HTTPSTATUS constants instead of raw status codes.
+- Keep WebSocket logic centralized and reusable.
 
 *Last updated: July 2026*
